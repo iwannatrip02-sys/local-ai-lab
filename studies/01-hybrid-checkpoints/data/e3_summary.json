@@ -1,0 +1,184 @@
+{
+ "total": {
+  "seg_lectura": 440.39081999999996,
+  "seg_editadas": 57.15694,
+  "seg_nuevas": 54.929159999999996,
+  "tok_motor_edit": 2608,
+  "tok_arnes_edit": 3974,
+  "seg_motor_edit": 22.832556502301472,
+  "seg_arnes_edit": 34.32438349769853,
+  "tok_motor_nuevas": 2697,
+  "seg_motor_nuevas": 38.467736973642005,
+  "editadas": 6,
+  "nuevas": 6,
+  "base": 0,
+  "cp_ok": 97,
+  "cp_n": 97
+ },
+ "registros": [
+  {
+   "registro": "f1e3_1_B/router_1214_164102.log.out",
+   "peticiones": 51,
+   "seg_lectura": 203.59217,
+   "control_positivo": [
+    45,
+    45
+   ],
+   "editadas": 3,
+   "nuevas": 3,
+   "seg_editadas": 16.20686,
+   "seg_nuevas": 26.81838,
+   "tok_motor_edit": 576,
+   "tok_arnes_edit": 987,
+   "seg_motor_edit": 5.7906358302294585,
+   "seg_arnes_edit": 10.416224169770542,
+   "tok_motor_nuevas": 1348,
+   "seg_motor_nuevas": 18.775654569627598,
+   "base": 0,
+   "casos": [
+    {
+     "C": 4635,
+     "f_keep": 0.961,
+     "L": 4454,
+     "s": 4012,
+     "T": 4897,
+     "P": 885,
+     "seg": 10.2,
+     "tipo": "nueva"
+    },
+    {
+     "C": 12139,
+     "f_keep": 0.956,
+     "L": 11605,
+     "s": 11165,
+     "T": 12203,
+     "P": 1038,
+     "seg": 8.8,
+     "tipo": "editada"
+    },
+    {
+     "C": 14620,
+     "f_keep": 0.305,
+     "L": 4459,
+     "s": 4012,
+     "T": 4554,
+     "P": 542,
+     "seg": 7.2,
+     "tipo": "nueva"
+    },
+    {
+     "C": 14909,
+     "f_keep": 0.987,
+     "L": 14715,
+     "s": 14698,
+     "T": 14973,
+     "P": 275,
+     "seg": 3.5,
+     "tipo": "editada"
+    },
+    {
+     "C": 16976,
+     "f_keep": 0.996,
+     "L": 16908,
+     "s": 16789,
+     "T": 17039,
+     "P": 250,
+     "seg": 3.9,
+     "tipo": "editada"
+    },
+    {
+     "C": 17261,
+     "f_keep": 0.259,
+     "L": 4471,
+     "s": 4012,
+     "T": 4570,
+     "P": 558,
+     "seg": 9.4,
+     "tipo": "nueva"
+    }
+   ]
+  },
+  {
+   "registro": "f1e3_2_B/router_1214_171215.log.out",
+   "peticiones": 58,
+   "seg_lectura": 236.79864999999998,
+   "control_positivo": [
+    52,
+    52
+   ],
+   "editadas": 3,
+   "nuevas": 3,
+   "seg_editadas": 40.95008,
+   "seg_nuevas": 28.11078,
+   "tok_motor_edit": 2032,
+   "tok_arnes_edit": 2987,
+   "seg_motor_edit": 17.041920672072013,
+   "seg_arnes_edit": 23.908159327927986,
+   "tok_motor_nuevas": 1349,
+   "seg_motor_nuevas": 19.69208240401441,
+   "base": 0,
+   "casos": [
+    {
+     "C": 4618,
+     "f_keep": 0.965,
+     "L": 4456,
+     "s": 4012,
+     "T": 4897,
+     "P": 885,
+     "seg": 10.7,
+     "tipo": "nueva"
+    },
+    {
+     "C": 11553,
+     "f_keep": 0.981,
+     "L": 11333,
+     "s": 10666,
+     "T": 11629,
+     "P": 963,
+     "seg": 8.1,
+     "tipo": "editada"
+    },
+    {
+     "C": 13855,
+     "f_keep": 0.322,
+     "L": 4461,
+     "s": 4012,
+     "T": 4554,
+     "P": 542,
+     "seg": 8.2,
+     "tipo": "nueva"
+    },
+    {
+     "C": 9196,
+     "f_keep": 0.909,
+     "L": 8359,
+     "s": 8026,
+     "T": 10522,
+     "P": 2496,
+     "seg": 19.5,
+     "tipo": "editada"
+    },
+    {
+     "C": 18612,
+     "f_keep": 0.24,
+     "L": 4467,
+     "s": 4012,
+     "T": 4570,
+     "P": 558,
+     "seg": 9.2,
+     "tipo": "nueva"
+    },
+    {
+     "C": 11913,
+     "f_keep": 0.987,
+     "L": 11758,
+     "s": 10727,
+     "T": 12287,
+     "P": 1560,
+     "seg": 13.3,
+     "tipo": "editada"
+    }
+   ]
+  }
+ ]
+}
