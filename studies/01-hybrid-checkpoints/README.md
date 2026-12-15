@@ -9,7 +9,7 @@
 - **The model is hybrid:** 30 layers carry a recurrent state (Gated DeltaNet) and 10 are attention layers. A recurrent state cannot be truncated to an earlier position, so `llama-server` keeps **context checkpoints** (63 MiB each here) to roll back to.
 - **The problem:** I had lowered `--ctx-checkpoints` to 8 to save RAM, with `--checkpoint-min-step 1024`. With that combination the list fills quickly, and the server evicts the oldest checkpoint: the one at the end of the system prompt. In a deterministic test this happened when the conversation was only **12,560 tokens** long. From then on, every new conversation re-reads the ~4,400-token system prompt from token 0.
 - **Measured cost:** **19.7 %** of all prompt-reading time (962 of 4,883 s) across 15 agent benchmark runs and 1 real session. Median 34 s per new conversation; 25 of 41 new conversations started from zero.
-- **The fix:** `--checkpoint-min-step 4096`, still with 8 checkpoints, so RAM is unchanged.
+- **The fix:** `--checkpoint-min-step 4096`, still with 8 checkpoints, so RAM is unchanged. This holds on build b12973. On a newer build that includes PR #34101 (b13269), the same test needs `--ctx-checkpoints 16` instead; see [Upstream status](#upstream-status).
   - **Deterministic test, repeated twice with identical results token for token:**
     - New conversation: 43 s → **8 s**.
     - Editing an old tool result: 229 s → 180 s.
@@ -56,7 +56,7 @@ The part due to the engine is L − s: the recurrent state rolled back to a chec
 - **What failed:** a first version estimated s from the progress lines and failed its positive control (21/104), because the progress has two decimals. It was replaced before interpreting anything.
 
 ## Limits
-- One model, one PC, one engine build (b12973, Dec 3). The thinning code changed upstream on Dec 8 (PR #34101), and that version was not measured here.
+- One model, one PC, and one engine build for E1-E3 (b12973, Dec 3). The thinning code changed upstream on Dec 8 (PR #34101). A later build with that change (b13269) was measured afterwards with the E2 test only (E2b, see [Upstream status](#upstream-status)).
 - E2 uses synthetic turns of ~1,000 tokens. Real agent turns are more irregular, which is why E3 exists. E3 has only 6 new conversations and 6 edits, compared against a historical (not simultaneous) baseline. The metric is mechanical (where checkpoints land), not a speed measurement.
 - In daily use the saving depends on how often you start or compact conversations.
 - About 64 % of what is re-read after an edit is caused by the harness itself (it masks old tool results). This setting does not fix that part.
@@ -70,7 +70,19 @@ Checked on Dec 14, 2026 against master `10e2aca`. Our build b12973 is from Dec 3
 - **[PR #34490](https://github.com/ggml-org/llama.cpp/pull/34490)** (open) fixes where the system-prompt checkpoint is created with parallel slots. It does not touch the cap loop.
 - **[PR #25592](https://github.com/ggml-org/llama.cpp/pull/25592)** (open) reworks checkpoint handling for hybrid models.
 - **Reported first by someone else:** on Dec 13, [@ilukinov reported the same eviction in #34490](https://github.com/ggml-org/llama.cpp/pull/34490#issuecomment-7666069981) with a patch that keeps the oldest checkpoint, measured with `-ctxcp 2`; the PR author plans it as a follow-up PR. We missed that comment when we checked for prior reports. [Our comment](https://github.com/ggml-org/llama.cpp/pull/34490#issuecomment-7720003534) adds an independent measurement with 8 checkpoints and the configuration-only workaround.
-- Not measured here: newer builds. We expect no change for this issue with a small checkpoint count, but that is a prediction, not a measurement.
+- **Measured on a newer build (E2b, Dec 14-15): the configuration fix depends on the build.** On b12973 we had predicted no change for newer builds. That prediction was wrong.
+  - On b13269 (commit `467be7e23`, includes #34101), the same deterministic E2 test with 8 checkpoints and spacing 4,096 erased checkpoints 58 times. The edit of turn 4 restarted from position 0.
+  - With spacing 1,024, the new conversation restarted from 0 again.
+  - Only `--ctx-checkpoints 16 --checkpoint-min-step 4096` kept the system-prompt checkpoint in every phase, with 0 erasures. That costs up to 8 × 63 MiB more RAM, and only if those checkpoints are actually created.
+  - E2b reuses the E2 protocol without a new preregistration. Data: [`data/e2b_*.jsonl`](data/); result: [`preregistrations/RESULTADO_E2b.md`](preregistrations/RESULTADO_E2b.md).
+  - Posted as a [follow-up comment in #34490](https://github.com/ggml-org/llama.cpp/pull/34490#issuecomment-7744207279). On current code, the cap-loop change proposed by @ilukinov still looks like the real fix.
+
+| b13269, ctx-checkpoints / min-step | Edit of turn 4 | Edit near the end | New conversation | Erasures |
+|---|---|---|---|---|
+| 8 / 4,096 | from 0, 218 s | 3,069 tokens, 30 s | from 4,905, 7.7 s | 58 |
+| 8 / 1,024 | from 4,905, 188 s | 3,069 tokens, 29 s | **from 0, 43 s** | 7 |
+| 12 / 2,048 | from 4,905, 188 s | 3,764 tokens, 34 s | from 4,905, 7.5 s | 0 |
+| **16 / 4,096** | from 4,905, 176 s | 3,069 tokens, 29 s | from 4,905, 7.5 s | **0** |
 
 ## Reproduce
 - `scripts/synthetic_checkpoint_test.py` is the exact E2 script; only the paths at the top were replaced.
@@ -84,7 +96,7 @@ Measurements and logs come from my own PC. I work with AI coding agents (Claude 
 
 ## Resumen en español
 - **El problema:** con Qwen4-35B-A3B (modelo híbrido) en llama.cpp con `--ctx-checkpoints 8 --checkpoint-min-step 1024`, el servidor borra el punto de control del prompt del sistema cuando la conversación llega a ~12.500 tokens. Desde ahí, cada conversación nueva relee el prompt del sistema desde cero. Eso fue el **19,7 %** del tiempo de lectura en 15 bancos de mi agente y 1 sesión real.
-- **El arreglo:** `--checkpoint-min-step 4096` con los mismos 8 puntos, así que la RAM no cambia.
+- **El arreglo:** `--checkpoint-min-step 4096` con los mismos 8 puntos, así que la RAM no cambia. Vale para la versión b12973. En una versión más nueva con el PR #34101 (b13269) hacen falta 16 puntos de control (E2b, en «Upstream status»).
   - Prueba determinista: conversación nueva de 43 a 8 s; editar un resultado viejo, de 229 a 180 s; editar algo reciente, igual.
   - Banco real: 6 de 6 conversaciones nuevas reusan el prompt del sistema, frente a 15 de 40 antes; tardan 7-11 s, frente a una mediana de 34 s.
 - **Método:** tres experimentos con prerregistro. Los documentos originales, con lo que falló, están en `preregistrations/`.
