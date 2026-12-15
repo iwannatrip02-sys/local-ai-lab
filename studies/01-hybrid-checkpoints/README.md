@@ -69,7 +69,7 @@ Checked on Dec 14, 2026 against master `10e2aca`. Our build b12973 is from Dec 3
   - With the defaults (32 checkpoints, spacing 8,192) this loop rarely runs. With a small count such as 8 it runs constantly.
 - **[PR #34490](https://github.com/ggml-org/llama.cpp/pull/34490)** (open) fixes where the system-prompt checkpoint is created with parallel slots. It does not touch the cap loop.
 - **[PR #25592](https://github.com/ggml-org/llama.cpp/pull/25592)** (open) reworks checkpoint handling for hybrid models.
-- We did not find a report of this specific eviction.
+- **Reported first by someone else:** on Dec 13, [@ilukinov reported the same eviction in #34490](https://github.com/ggml-org/llama.cpp/pull/34490#issuecomment-7666069981) with a patch that keeps the oldest checkpoint, measured with `-ctxcp 2`; the PR author plans it as a follow-up PR. We missed that comment when we checked for prior reports. [Our comment](https://github.com/ggml-org/llama.cpp/pull/34490#issuecomment-7720003534) adds an independent measurement with 8 checkpoints and the configuration-only workaround.
 - Not measured here: newer builds. We expect no change for this issue with a small checkpoint count, but that is a prediction, not a measurement.
 
 ## Reproduce
